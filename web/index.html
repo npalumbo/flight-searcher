@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flights — Nuitee Flight Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="brandBtn" class="brand" type="button" aria-label="Go to Flights home">
+        <svg class="brand-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+        </svg>
+        <span class="brand-text">Flights</span>
+      </button>
+
+      <div class="topbar-actions">
+        <label class="currency-picker" title="Currency">
+          <span class="sr-only">Currency</span>
+          <select id="currencySelect" aria-label="Currency">
+            <option value="EUR" selected>EUR (€)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="appRoot" class="app-root view-home">
+    <!-- Hero Illustration + Title (visible on home view) -->
+    <section id="heroSection" class="hero">
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fbff"/>
+              <stop offset="100%" stop-color="#ffffff"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="220" fill="url(#skyFade)"/>
+          <!-- Soft hills & clouds mimicking Google Flights travel banner -->
+          <path d="M0 190 Q180 120 380 185 T780 175 T1200 185 L1200 220 L0 220 Z" fill="#e8f0fe"/>
+          <path d="M120 200 Q320 140 520 195 T960 190 L1200 200 L1200 220 L120 220 Z" fill="#d2e3fc" opacity="0.6"/>
+          <circle cx="230" cy="70" r="24" fill="#eef4fe"/>
+          <circle cx="255" cy="74" r="18" fill="#eef4fe"/>
+          <circle cx="940" cy="64" r="28" fill="#eef4fe"/>
+          <circle cx="970" cy="70" r="20" fill="#eef4fe"/>
+          <path d="M350 75 Q480 35 610 55" stroke="#c5dafc" stroke-width="2" stroke-dasharray="5 6" fill="none"/>
+          <path d="M618 56 l-10 -5 l2 5 l-2 5 z" fill="#4285f4"/>
+          <!-- Small stylized trees & silhouettes -->
+          <rect x="175" y="152" width="4" height="22" fill="#8ab4f8"/>
+          <circle cx="177" cy="146" r="12" fill="#aecbfa"/>
+          <rect x="1010" y="148" width="4" height="26" fill="#8ab4f8"/>
+          <circle cx="1012" cy="140" r="14" fill="#aecbfa"/>
+        </svg>
+      </div>
+      <h1 class="hero-title">Flights</h1>
+    </section>
+
+    <!-- Search Card (transforms into compact bar in results view) -->
+    <section class="search-container">
+      <div id="searchCard" class="search-card">
+        <!-- Top selector row: Trip type, Passengers, Cabin -->
+        <div class="search-options-row">
+          <div class="dropdown-wrap">
+            <button id="tripTypeBtn" class="option-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="opt-icon" aria-hidden="true">⇄</span>
+              <span id="tripTypeLabel">Round trip</span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="tripTypeMenu" class="popover-menu hidden" role="listbox">
+              <button class="menu-item active" type="button" data-trip="round-trip">Round trip</button>
+              <button class="menu-item" type="button" data-trip="one-way">One way</button>
+            </div>
+          </div>
+
+          <div class="dropdown-wrap">
+            <button id="passengersBtn" class="option-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+              <svg class="opt-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span id="passengersLabel">1</span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="passengersMenu" class="popover-panel passengers-popover hidden" role="dialog" aria-label="Passengers">
+              <div class="pax-row">
+                <div>
+                  <div class="pax-title">Adults</div>
+                  <div class="pax-sub">Age 12+</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-pax="adults" data-delta="-1" aria-label="Decrease adults">−</button>
+                  <span id="paxAdultsCount" class="step-val">1</span>
+                  <button type="button" class="step-btn" data-pax="adults" data-delta="1" aria-label="Increase adults">+</button>
+                </div>
+              </div>
+              <div class="pax-row">
+                <div>
+                  <div class="pax-title">Children</div>
+                  <div class="pax-sub">Aged 2–11</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-pax="children" data-delta="-1" aria-label="Decrease children">−</button>
+                  <span id="paxChildrenCount" class="step-val">0</span>
+                  <button type="button" class="step-btn" data-pax="children" data-delta="1" aria-label="Increase children">+</button>
+                </div>
+              </div>
+              <div class="pax-row">
+                <div>
+                  <div class="pax-title">Infants</div>
+                  <div class="pax-sub">Under 2</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-pax="infants" data-delta="-1" aria-label="Decrease infants">−</button>
+                  <span id="paxInfantsCount" class="step-val">0</span>
+                  <button type="button" class="step-btn" data-pax="infants" data-delta="1" aria-label="Increase infants">+</button>
+                </div>
+              </div>
+              <div class="pax-footer">
+                <button id="paxDoneBtn" type="button" class="text-btn">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dropdown-wrap">
+            <button id="cabinBtn" class="option-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span id="cabinLabel">Economy</span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="cabinMenu" class="popover-menu hidden" role="listbox">
+              <button class="menu-item active" type="button" data-cabin="ECONOMY" data-label="Economy">Economy</button>
+              <button class="menu-item" type="button" data-cabin="PREMIUM_ECONOMY" data-label="Premium economy">Premium economy</button>
+              <button class="menu-item" type="button" data-cabin="BUSINESS" data-label="Business">Business</button>
+              <button class="menu-item" type="button" data-cabin="FIRST" data-label="First">First</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main fields row -->
+        <div class="search-fields-row">
+          <div class="route-group">
+            <div class="field-box origin-box">
+              <span class="field-icon origin-ring" aria-hidden="true"></span>
+              <input id="originInput" class="field-input" type="text" placeholder="Where from?" autocomplete="off" aria-label="Origin airport or city" />
+              <div id="originDropdown" class="autocomplete-dropdown hidden"></div>
+            </div>
+
+            <button id="swapBtn" class="swap-btn" type="button" title="Swap origin and destination" aria-label="Swap origin and destination">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 2l4 4-4 4"/>
+                <path d="M3 6h18"/>
+                <path d="M7 22l-4-4 4-4"/>
+                <path d="M21 18H3"/>
+              </svg>
+            </button>
+
+            <div class="field-box destination-box">
+              <svg class="field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6368" stroke-width="1.8" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <input id="destinationInput" class="field-input" type="text" placeholder="Where to?" autocomplete="off" aria-label="Destination airport or city" />
+              <div id="destinationDropdown" class="autocomplete-dropdown hidden"></div>
+            </div>
+          </div>
+
+          <div id="datesGroup" class="dates-group">
+            <div class="date-cell" id="departureCell">
+              <button id="departureBtn" class="date-trigger" type="button" aria-label="Select departure date">
+                <svg class="field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6368" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span id="departureText" class="date-text placeholder">Departure</span>
+              </button>
+              <div class="date-steppers" aria-label="Shift departure date">
+                <button id="depPrevBtn" type="button" class="day-step-btn" title="Previous day" aria-label="Previous departure day">‹</button>
+                <button id="depNextBtn" type="button" class="day-step-btn" title="Next day" aria-label="Next departure day">›</button>
+              </div>
+            </div>
+
+            <div class="date-divider" id="dateDivider"></div>
+
+            <div class="date-cell" id="returnCell">
+              <button id="returnBtn" class="date-trigger" type="button" aria-label="Select return date">
+                <span id="returnText" class="date-text placeholder">Return</span>
+              </button>
+              <div class="date-steppers" aria-label="Shift return date">
+                <button id="retPrevBtn" type="button" class="day-step-btn" title="Previous day" aria-label="Previous return day">‹</button>
+                <button id="retNextBtn" type="button" class="day-step-btn" title="Next day" aria-label="Next return day">›</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Search Button -->
+        <div class="search-cta-wrap">
+          <button id="searchBtn" class="primary-pill-btn search-cta" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span>Search</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Month Calendar Popover (matches Screenshot 2) -->
+      <div id="calendarPopover" class="calendar-popover hidden" role="dialog" aria-label="Select flight dates">
+        <div class="cal-top">
+          <div class="cal-trip-label" id="calTripLabel">Round trip</div>
+          <button id="calResetBtn" class="cal-reset-btn" type="button">Reset</button>
+          <div class="cal-date-pills">
+            <button id="calDepField" class="cal-date-box active" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5f6368" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span id="calDepValue">Departure</span>
+            </button>
+            <button id="calRetField" class="cal-date-box" type="button">
+              <span id="calRetValue">Return</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cal-months-wrap">
+          <button id="calPrevMonthBtn" class="cal-nav-btn left" type="button" aria-label="Previous month">‹</button>
+          <div id="calMonthsGrid" class="cal-months-grid"></div>
+          <button id="calNextMonthBtn" class="cal-nav-btn right" type="button" aria-label="Next month">›</button>
+        </div>
+
+        <div class="cal-footer">
+          <div class="cal-footer-meta">
+            <span id="calStatusText">Select departure and return dates</span>
+            <span id="calCheapestHint" class="cal-cheapest-hint hidden">
+              <span class="dotted-sample"></span> Underlined prices indicate cheapest compared with other prices shown
+            </span>
+          </div>
+          <button id="calDoneBtn" class="primary-pill-btn cal-done-btn" type="button">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Discovery / Tips on Home View -->
+    <section id="homeSuggestions" class="home-suggestions">
+      <div class="suggestion-card">
+        <div class="suggestion-badge">Live Nuitee Sandbox</div>
+        <div class="suggestion-text">
+          Try routes like <strong>Seville (SVQ) → Buenos Aires (EZE)</strong> or <strong>New York (JFK) → London (LHR)</strong> for dates within the next 11 months.
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section (visible when view === 'results') -->
+    <section id="resultsSection" class="results-section hidden">
+      <!-- Filter Chips Row -->
+      <div class="filters-bar">
+        <button id="allFiltersBtn" class="filter-reset-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span>All filters</span>
+        </button>
+
+        <div class="filter-chip-wrap">
+          <button class="filter-chip" type="button" data-filter="stops">
+            <span class="chip-label">Stops</span><span class="caret">▾</span>
+          </button>
+          <div id="filterPanel-stops" class="popover-panel filter-popover hidden">
+            <div class="filter-popover-title">Stops</div>
+            <label class="radio-row"><input type="radio" name="stopsFilter" value="any" checked /> Any number of stops</label>
+            <label class="radio-row"><input type="radio" name="stopsFilter" value="0" /> Nonstop only</label>
+            <label class="radio-row"><input type="radio" name="stopsFilter" value="1" /> 1 stop or fewer</label>
+            <label class="radio-row"><input type="radio" name="stopsFilter" value="2" /> 2 stops or fewer</label>
+          </div>
+        </div>
+
+        <div class="filter-chip-wrap">
+          <button class="filter-chip" type="button" data-filter="airlines">
+            <span class="chip-label">Airlines</span><span class="caret">▾</span>
+          </button>
+          <div id="filterPanel-airlines" class="popover-panel filter-popover hidden">
+            <div class="filter-popover-header">
+              <span class="filter-popover-title">Airlines</span>
+              <button id="clearAirlinesBtn" type="button" class="text-btn small">Clear</button>
+            </div>
+            <div id="airlinesFilterList" class="airlines-checklist"></div>
+          </div>
+        </div>
+
+        <div class="filter-chip-wrap">
+          <button class="filter-chip" type="button" data-filter="bags">
+            <span class="chip-label">Bags</span><span class="caret">▾</span>
+          </button>
+          <div id="filterPanel-bags" class="popover-panel filter-popover hidden">
+            <div class="filter-popover-title">Baggage included</div>
+            <label class="check-row"><input id="filterCarryOn" type="checkbox" /> Carry-on bag included</label>
+            <label class="check-row"><input id="filterCheckedBag" type="checkbox" /> Checked bag included</label>
+            <label class="check-row"><input id="filterRefundable" type="checkbox" /> Refundable fares only</label>
+          </div>
+        </div>
+
+        <div class="filter-chip-wrap">
+          <button class="filter-chip" type="button" data-filter="price">
+            <span class="chip-label">Price</span><span class="caret">▾</span>
+          </button>
+          <div id="filterPanel-price" class="popover-panel filter-popover hidden">
+            <div class="filter-popover-title">Max price: <span id="maxPriceLabel">All prices</span></div>
+            <input id="maxPriceRange" type="range" min="0" max="5000" step="10" value="5000" />
+          </div>
+        </div>
+
+        <div class="filter-chip-wrap">
+          <button class="filter-chip" type="button" data-filter="times">
+            <span class="chip-label">Times</span><span class="caret">▾</span>
+          </button>
+          <div id="filterPanel-times" class="popover-panel filter-popover hidden">
+            <div class="filter-popover-title">Outbound departure time</div>
+            <label class="radio-row"><input type="radio" name="timesFilter" value="any" checked /> Any time</label>
+            <label class="radio-row"><input type="radio" name="timesFilter" value="morning" /> Morning (05:00 – 12:00)</label>
+            <label class="radio-row"><input type="radio" name="timesFilter" value="afternoon" /> Afternoon (12:00 – 18:00)</label>
+            <label class="radio-row"><input type="radio" name="timesFilter" value="evening" /> Evening (18:00 – 24:00)</label>
+            <label class="radio-row"><input type="radio" name="timesFilter" value="night" /> Night (00:00 – 05:00)</label>
+          </div>
+        </div>
+
+        <div class="filter-chip-wrap">
+          <button class="filter-chip" type="button" data-filter="duration">
+            <span class="chip-label">Duration</span><span class="caret">▾</span>
+          </button>
+          <div id="filterPanel-duration" class="popover-panel filter-popover hidden">
+            <div class="filter-popover-title">Max duration: <span id="maxDurationLabel">Any</span></div>
+            <input id="maxDurationRange" type="range" min="60" max="2400" step="30" value="2400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Progress Bar -->
+      <div id="loadingBar" class="loading-bar hidden" aria-hidden="true">
+        <div class="loading-bar-fill"></div>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+      <!-- Best | Cheapest Segmented Tabs -->
+      <div id="tabsBar" class="best-cheapest-tabs">
+        <button id="tabBest" class="seg-tab active" type="button" data-tab="best">
+          <span class="seg-tab-title">Best</span>
+          <span class="info-dot" title="Ranked based on price, duration, and stops">i</span>
+        </button>
+        <button id="tabCheapest" class="seg-tab" type="button" data-tab="cheapest">
+          <span class="seg-tab-title">Cheapest</span>
+          <span id="cheapestFromText" class="seg-tab-price"></span>
+        </button>
+      </div>
+
+      <!-- Section Heading & Sort Control -->
+      <div class="results-header">
+        <div>
+          <h2 id="resultsHeading" class="results-heading">Top departing flights</h2>
+          <p id="resultsSubheading" class="results-sub">
+            Ranked based on price and convenience · Prices include required taxes + fees. Optional charges and bag fees may apply.
+          </p>
+        </div>
+        <div class="dropdown-wrap">
+          <button id="sortBtn" class="sort-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="sortLabel">Sorted by top flights</span>
+            <span aria-hidden="true">⇅</span>
+          </button>
+          <div id="sortMenu" class="popover-menu right hidden" role="listbox">
+            <button class="menu-item active" type="button" data-sort="top" data-label="Sorted by top flights">Top flights</button>
+            <button class="menu-item" type="button" data-sort="price" data-label="Sorted by price">Price</button>
+            <button class="menu-item" type="button" data-sort="duration" data-label="Sorted by duration">Duration</button>
+            <button class="menu-item" type="button" data-sort="departure" data-label="Sorted by departure time">Departure time</button>
+            <button class="menu-item" type="button" data-sort="arrival" data-label="Sorted by arrival time">Arrival time</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flight Results List -->
+      <div id="flightsList" class="flights-list"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <h3>No matching flights found</h3>
+        <p>Try adjusting your filters, airports, or travel dates.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
